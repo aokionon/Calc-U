@@ -23,6 +23,7 @@ public:
 
 private:
     LcdFont font_;
+    std::uint64_t fontKey_ = 0;   // sharpLcdFontKey() of font_
     calcu::harness::GlyphFont glyphs_;
     std::optional<LcdCursor> cursor_;
 };

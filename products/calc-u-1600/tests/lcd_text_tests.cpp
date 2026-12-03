@@ -322,6 +322,32 @@ TEST(test_pc1500_plain_text) {
     if (t.plainText() != "AB\u25A1\u221A\u00A5\u03C0") std::fprintf(stderr, "  plain text: %s\n", t.plainText().c_str());
 }
 
+// The second character set (the kana option, CE-156/CE-157): codes 80H-FFH
+// from (KATACHAR) x 100H while KATAFLAGS' bits 0-6 are clear. A font of
+// three cells poked into RAM (the CE-156 tape itself is Sharp's): B1H a
+// katakana a, 80H a kanji "up", E5H another kanji. While the set is off
+// (KATAFLAGS FFH, as the cold start leaves it) the ROM draws the code
+// less bit 7 from its own set.
+TEST(test_pc1500_second_set) {
+    PC1500Machine m;
+    SKIP_UNLESS(bootPC1500(m, "roms/PC-1500_A04.ROM"), "roms/PC-1500_A04.ROM not found");
+    sharptest::tap(m, "mode"); // boots in PRO
+    sharptest::runUntilSettled(m, double(static_cast<uint64_t>(PC1500Machine::kCpuHz * 2)) / m.descriptor().tickRate);
+    for (const char* line : {"POKE &4200,4,4,124,20,4", "POKE &42F5,1,65,61,9,7", "POKE &43F9,5,4,127,20,10", "POKE &785E,&42"})
+        pc1500Run(m, line);
+    const std::string print = "PRINT CHR$ 177;\"A\";CHR$ 128;CHR$ 229";
+    LcdText t = pc1500Run(m, print);
+    CHECK(t.plainText().rfind("1A", 0) == 0);   // off: 31H, A
+    pc1500Run(m, "POKE &785D,0");
+    t = pc1500Run(m, print);
+    CHECK(t.unparsed == 0);
+    CHECK(t.plainText() == "\uFF71A\u4E0A\u624D");
+    if (t.plainText() != "\uFF71A\u4E0A\u624D") std::fprintf(stderr, "  plain text: %s\n%s", t.plainText().c_str(), t.report().c_str());
+    pc1500Run(m, "POKE &785D,&FF");
+    t = pc1500Run(m, print);
+    CHECK(t.plainText().rfind("1A", 0) == 0);
+}
+
 // ── `expect:` preset step ───────────────────────────────────────────────
 
 TEST(test_log_field) {

@@ -29,6 +29,16 @@ LcdFont sharpLcdFont(Machine& m) {
     return {};
 }
 
+std::uint64_t sharpLcdFontKey(Machine& m) {
+    PC1500Machine* p = sharp::pc1500Of(m);
+    if (!p) return 0;
+    const auto base = pc1500SecondSetBase(*p);
+    if (!base) return 0;
+    std::uint64_t key = 0xCBF29CE484222325ull ^ *base;   // FNV-1a over the font bytes
+    for (int i = 0; i < 0x80 * 5; ++i) key = (key ^ p->debugPeek(static_cast<std::uint16_t>(*base + i))) * 0x100000001B3ull;
+    return key | 1;
+}
+
 LcdText displayText(Machine& m, const DisplayOutput& output) {
     LcdText text = parseLcdText(lcdBitmapOf(output), sharpLcdFont(m), lcdCursorOf(m));
     text.status = statusWords(sharp::statusLineOf(output));
@@ -89,7 +99,7 @@ std::optional<LcdCursor> lcdCursorOf(Machine& m) {
             const std::uint8_t code = p->debugPeek(0x787D);
             cursor = LcdCursor{};
             const LcdFont font = pc1500LcdFont(*p);
-            if (code >= 0x20 && code < 0x80) cursor->under = font.glyphs[code - 0x20].cell;
+            if (const auto cell = pc1500GlyphCell(font, code)) cursor->under = *cell;
         }
     }
     return cursor;

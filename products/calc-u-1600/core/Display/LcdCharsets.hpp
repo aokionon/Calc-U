@@ -29,7 +29,8 @@ inline constexpr char32_t kCp437High[128] = {
 /// The kana set (PC-1500 KATACHAR, the PC-1600's PC-1500 mode at LH5803
 /// C700H/C6BDH) follows JIS X 0201 for A1H-DFH: half-width katakana,
 /// U+FF61-FF9F. 0 for the other codes (kanji and symbols, no 1:1 Unicode).
-/// No font the parser reads has kana yet (see TODO.md).
+/// The PC-1500's second set is read (PC1500LcdText.hpp); the PC-1600's
+/// PC-1500 mode is not yet (see TODO.md).
 inline constexpr char32_t jisX0201Kana(uint8_t code) {
     return code >= 0xA1 && code <= 0xDF ? char32_t(0xFF61 + (code - 0xA1)) : 0;
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include "LcdScreenshot.hpp"
 #include "LcdText.hpp"
 #include "machine/Display.hpp"
@@ -13,9 +14,14 @@
 // The dot matrix of display output as an LcdBitmap (poweredOn: the output's on).
 LcdBitmap lcdBitmapOf(const calcu::machine::DisplayOutput&);
 
-// The model's ROM font (PC-1500: ROM FCA0H; PC-1600: bank 6, read without a
+// The model's ROM font (PC-1500: ROM FCA0H, and the kana option's second set
+// in RAM while it is on -- PC1500LcdText.hpp; PC-1600: bank 6, read without a
 // bus cycle). Empty for a machine that is not a Sharp one.
 LcdFont sharpLcdFont(calcu::machine::Machine&);
+/// Changes whenever sharpLcdFont() would build another font: the font
+/// that RAM holds (the PC-1500's second character set) moved or changed.
+/// 0 while the font is the ROM's alone.
+std::uint64_t sharpLcdFontKey(calcu::machine::Machine&);
 
 // The cursor the model's ROM reports through its RAM (PC1500LcdText.hpp,
 // PC1600LcdText.hpp), or none while it shows none.
