@@ -1,8 +1,9 @@
 # Calc-U-1600 for Windows (x64) only: the `windows` job of qt-desktop.yml
 # with the inputs calc-u-1600.yml gives it. For a fork that has none of the
 # macOS signing secrets the full workflow needs: run it by hand (Actions >
-# "Calc-U-1600 Windows" > Run workflow); the installer is the run's
-# artifact Calc-U-1600-windows-x86_64.
+# "Calc-U-1600 Windows" > Run workflow); the run's artifacts are the
+# installer, Calc-U-1600-windows-x86_64, and the installed folder as it is
+# (portable), Calc-U-1600-windows-x86_64-portable.
 
 name: Calc-U-1600 Windows
 
@@ -92,6 +93,15 @@ jobs:
         # MSVC runtime's installer (windeployqt --compiler-runtime, run by
         # the install); the .iss packages that folder.
         run: cmake --install ${{ env.RELEASE_BUILD }} --prefix ${{ env.RELEASE_BUILD }}/install
+      # The staged folder as it is: the portable version (no installer).
+      # Unzip anywhere and run Calc-U-1600.exe; it needs the Microsoft
+      # Visual C++ runtime (vc_redist.x64.exe in the folder, if missing).
+      - name: Upload portable folder
+        uses: actions/upload-artifact@v6
+        with:
+          name: Calc-U-1600-windows-${{ matrix.arch }}-portable
+          path: build/release/install/Calc-U-1600
+          if-no-files-found: error
       # The images carry Inno Setup; choco (retried) only where one does not.
       - name: Install Inno Setup
         shell: pwsh
