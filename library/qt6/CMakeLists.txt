@@ -176,6 +176,12 @@ function(calcu_qt6_app target)
   get_filename_component(product_dir ${qt6_dir}/../.. ABSOLUTE)
   set_target_properties(${target} PROPERTIES OUTPUT_NAME ${App})
 
+  # Windows: UTF-8 as the process's code page (windows/utf8.manifest), so
+  # the core's UTF-8 paths work in any folder.
+  if(WIN32)
+    target_sources(${target} PRIVATE ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/windows/utf8.manifest)
+  endif()
+
   # The icon (Assets.car for macOS 26+, AppIcon.icns for older macOS;
   # committed, because the CI runners' Xcode cannot compile .icon), a bundle
   # identifier that stays the same for signing and notarization, and the

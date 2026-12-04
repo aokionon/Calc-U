@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- The process's ANSI code page is UTF-8 (Windows 10 1903 and later): the
+     UTF-8 std::string paths the core takes (QString::toStdString) then name
+     the same files through std::filesystem and fstream, also in a folder
+     whose name is not in the system code page (Japanese on a Western system,
+     or characters CP932 lacks). Without it such a path throws while the app
+     starts (ucrtbase 0xc0000409). -->
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+    </windowsSettings>
+  </application>
+</assembly>
