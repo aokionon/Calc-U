@@ -1,0 +1,16 @@
+# Startup preset for the Japanese PC-1500 -- set under Settings > Startup
+# presets (PC-1500(JP)) on a fresh install, applied whenever the
+# PC-1500(JP) is selected: the CE-150 plotter and no memory module, so the
+# CE-156 kana tape loads at the start of RAM (&4000) as its manual says.
+
+format-version: 2
+preset-name: CE-150
+description: PC-1500(JP) with the CE-150 plotter
+model: PC-1500(JP)
+
+printer: CE-150
+
+# Clear memory and go to RUN mode
+keys:
+  - type: NEW0
+  - key: mode

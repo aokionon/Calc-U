@@ -11,7 +11,7 @@ namespace {
 cs::ProductDecl makeDecl() {
     cs::ProductDecl d;
     d.productName = "Calc-U-1600";
-    d.models = {"PC-1500", "PC-1500A", "PC-1600"};
+    d.models = {"PC-1500", "PC-1500A", "PC-1500(JP)", "PC-1600"};
     d.fallbackModel = "PC-1500A";
     d.keys.push_back(cs::family::startupModel());
     d.keys.push_back(cs::family::startupLastModel());
@@ -19,6 +19,7 @@ cs::ProductDecl makeDecl() {
     // (its printer and modules).
     d.keys.push_back(cs::family::presetFor("PC-1500", "examples:startup/default-pc1500.pc1500"));
     d.keys.push_back(cs::family::presetFor("PC-1500A", "examples:startup/default-pc1500a.pc1500a"));
+    d.keys.push_back(cs::family::presetFor("PC-1500(JP)", "examples:startup/default-pc1500jp.pc1500"));
     d.keys.push_back(cs::family::presetFor("PC-1600", "examples:startup/default-pc1600.pc1600"));
     d.keys.push_back(cs::family::saveFolder());
     d.keys.push_back(cs::family::cassetteFolder());
@@ -63,6 +64,7 @@ const cs::ProductDecl& settingsDecl() {
 const std::vector<calcu::machine::ModelId>& sharpModels() {
     static const std::vector<calcu::machine::ModelId> models{calcu::machine::ModelId{"PC-1500"},
                                                              calcu::machine::ModelId{"PC-1500A"},
+                                                             calcu::machine::ModelId{"PC-1500(JP)"},
                                                              calcu::machine::ModelId{"PC-1600"}};
     return models;
 }

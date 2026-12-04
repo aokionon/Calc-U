@@ -29,7 +29,7 @@ shell::ShellProduct shellProduct(std::string version, std::string build, bool wi
     p.aboutLines = {"A Sharp PC-1500/1500A/1600 pocket-computer emulator.",
                     "See LICENSE, NOTICE and THIRD-PARTY-NOTICES.md, shipped alongside this app, for licensing details."};
     p.aboutLinks = {{"GitHub", "https://github.com/tinue/Calc-U"}, {"Support", "https://github.com/tinue/Calc-U/issues"}};
-    p.variantLabels = {{sharp::kPC1500, "ROM Revision"}, {sharp::kPC1500A, "ROM Revision"}, {sharp::kPC1600, "ROM Version"}, {sharp::kCE1600P, "CE-1600P ROM"}};
+    p.variantLabels = {{sharp::kPC1500, "ROM Revision"}, {sharp::kPC1500A, "ROM Revision"}, {sharp::kPC1500JP, "ROM Revision"}, {sharp::kPC1600, "ROM Version"}, {sharp::kCE1600P, "CE-1600P ROM"}};
     p.presetFilter = "Presets (*.pc1500 *.pc1500a *.pc1600)";
     // What a preset can name: programs (.bas, .bbin, .bin, a tape's .wav), ROM
     // files (.bin), module, disk and cassette files (.yaml).
@@ -40,7 +40,7 @@ shell::ShellProduct shellProduct(std::string version, std::string build, bool wi
     // A bus ROM is plugged in by a preset only.
     p.placesWithoutControl = {sharp::kBusRomPlace};
     // Short model names, so that a phone's bar fits; the menus keep the IDs.
-    p.barModelLabels = {{sharp::kPC1500, "1500"}, {sharp::kPC1500A, "1500A"}, {sharp::kPC1600, "1600"}};
+    p.barModelLabels = {{sharp::kPC1500, "1500"}, {sharp::kPC1500A, "1500A"}, {sharp::kPC1500JP, "1500JP"}, {sharp::kPC1600, "1600"}};
     // The disk stays on a phone's bar (its own controls, the product's);
     // the cassette is chosen through More there.
     p.mobileBarMedia = {"floppy-disk"};

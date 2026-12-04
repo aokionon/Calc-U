@@ -43,15 +43,18 @@ bool hasComponent(const MachineDescriptor& d, const char* id, Depth depth) {
 
 TEST(models_variants_rates) {
     const Catalogue& c = sharp::sharpCatalogue();
-    CHECK_EQ(c.models().size(), std::size_t{3});
+    CHECK_EQ(c.models().size(), std::size_t{4});
     const MachineDescriptor& p15 = model("PC-1500");
-    CHECK(variantIds(p15.variants) == (std::vector<std::string>{"A01", "A03", "A04", "A04-JP"}));
+    CHECK(variantIds(p15.variants) == (std::vector<std::string>{"A01", "A03", "A04"}));
     CHECK(p15.defaultVariant && p15.defaultVariant->value == "A04");
     CHECK_EQ(p15.tickRate, TickRate{1'300'000});
     const MachineDescriptor& p15a = model("PC-1500A");
-    CHECK(variantIds(p15a.variants) == (std::vector<std::string>{"A04", "A04-JP"}));
+    CHECK(variantIds(p15a.variants) == (std::vector<std::string>{"A04"}));
     CHECK(p15a.defaultVariant && p15a.defaultVariant->value == "A04");
     CHECK_EQ(p15a.tickRate, TickRate{1'300'000});
+    const MachineDescriptor& p15jp = model("PC-1500(JP)");   // the PC-1500 with the カナ key
+    CHECK(variantIds(p15jp.variants) == variantIds(p15.variants));
+    CHECK(p15jp.defaultVariant && p15jp.defaultVariant->value == "A04");
     const MachineDescriptor& p16 = model("PC-1600");
     CHECK(variantIds(p16.variants) == (std::vector<std::string>{"New", "Old"}));
     CHECK(p16.defaultVariant && p16.defaultVariant->value == "New");
@@ -241,7 +244,7 @@ TEST(module_fit_table) {
 TEST(machines_conform) {
     const Catalogue c = catalogueWithModules();
     struct Case { const char* model; std::vector<std::string> variants; };
-    const Case cases[] = {{"PC-1500", {"A01", "A03", "A04", "A04-JP"}}, {"PC-1500A", {"A04", "A04-JP"}}, {"PC-1600", {"New", "Old"}}};
+    const Case cases[] = {{"PC-1500", {"A01", "A03", "A04"}}, {"PC-1500A", {"A04"}}, {"PC-1500(JP)", {"A01", "A03", "A04"}}, {"PC-1600", {"New", "Old"}}};
     int built = 0;
     for (const Case& k : cases)
         for (const auto& v : k.variants) {

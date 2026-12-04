@@ -149,6 +149,17 @@ TEST(characters_per_model) {
     CHECK_EQ(keys(kPC1600, U'Ä'), std::string("kbii q kbii "));   // Ä
     CHECK_EQ(keys(kPC1500, U'Ä'), std::string("none"));
     CHECK_EQ(keys(kPC1600, '\t'), std::string("none"));
+    // The Japanese PC-1500: katakana by the keys they are beside (with
+    // every latch off, as charPresses() asks: no カナ key in front).
+    const ModelId jp{sharp::kPC1500JP};
+    CHECK_EQ(keys(jp, U'\uFF71'), std::string("e "));           // ｱ
+    CHECK_EQ(keys(jp, U'\uFF6F'), std::string("shift rsv "));   // ｯ
+    CHECK_EQ(keys(jp, U'\u30AC'), std::string("g 5 "));         // ガ: ｶﾞ
+    CHECK_EQ(keys(jp, U'\u3071'), std::string("v 6 "));         // ぱ: ﾊﾟ
+    CHECK_EQ(keys(jp, U'\u30FC'), std::string("9 "));           // ー
+    CHECK_EQ(keys(jp, U'\u3002'), std::string("shift + "));     // 。
+    CHECK_EQ(keys(jp, 'A'), std::string("a "));
+    CHECK_EQ(keys(kPC1500, U'\uFF71'), std::string("none"));    // only the Japanese model
 }
 
 // ── Held keys, PC-1500 readiness ──────────────────────────────────────────
@@ -301,6 +312,13 @@ TEST(pc1600_latches) {
     SessionFixture p;
     CHECK(p.start("PC-1500A"));
     CHECK(!calcu::machine::first<calcu::typing::TypingSupport>(*p.part().machine()));
+    // The Japanese PC-1500: the カナ key's latch, for the typed kana.
+    SessionFixture j;
+    CHECK(j.start("PC-1500(JP)"));
+    j.runFor(1);
+    auto* jp = calcu::machine::first<calcu::typing::TypingSupport>(*j.part().machine());
+    CHECK(jp != nullptr);
+    if (jp) CHECK(!jp->latched("kana"));
 }
 
 // ── Busy ──────────────────────────────────────────────────────────────────

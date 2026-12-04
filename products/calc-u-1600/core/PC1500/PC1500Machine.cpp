@@ -7,6 +7,7 @@
 #include "../Machine/SharpDisplayOutput.hpp"
 #include "../Machine/SharpLoaderMemory.hpp"
 #include "../Machine/SharpProductKinds.hpp"
+#include "typing/TypingSupport.hpp"
 #include "peripherals/RealTimeClock.hpp"
 
 using namespace calcu::machine;
@@ -25,9 +26,20 @@ const MachineDescriptor& descriptorOf(PC1500Variant model) {
 
 // The capability objects, each over the core.
 struct PC1500Machine::Kinds {
-    explicit Kinds(PC1500Machine& m) : memory(m), inspector(m), moduleImages(m), trace(m), tape(m), cassette(m.tapeDeck(), [&m] { return m.tapeAwaited(); }), clock(m), printerPort(m), call(m) {}
+    explicit Kinds(PC1500Machine& m) : memory(m), inspector(m), moduleImages(m), support(m), trace(m), tape(m), cassette(m.tapeDeck(), [&m] { return m.tapeAwaited(); }), clock(m), printerPort(m), call(m) {}
 
     sharp::PC1500LoaderMemory memory;
+    // Typing support (the Japanese model only): the ROM's key-mode flags at 764EH (AUTO_OFF_14..20,
+    // A04 E3C8H): bit 1 SHIFT, bit 2 カナ (the Japanese model with the kana
+    // option), bit 3 SML.
+    struct Support final : calcu::typing::TypingSupport {
+        explicit Support(PC1500Machine& m) : m(m) {}
+        std::vector<std::pair<std::string, bool>> latches() const override {
+            const std::uint8_t f = m.debugPeek(0x764E);
+            return {{"shift", (f & 0x02) != 0}, {"kana", (f & 0x04) != 0}, {"small", (f & 0x08) != 0}};
+        }
+        PC1500Machine& m;
+    } support;
     // The INSPECTOR's views by their short names (core/Debug/Inspect).
     struct Inspector final : calcu::debugger::InspectorViews {
         explicit Inspector(PC1500Machine& m) : m(m) {}
@@ -96,9 +108,7 @@ PC1500Machine::PC1500Machine(const MachineDescriptor& d, const VariantId& v)
     : SharpMachine(d, v), m_memory(modelOf(d)), m_cpu(m_memory), m_kinds(std::make_unique<Kinds>(*this)),
       m_debugging(sharp::makeSharpDebugging(*this)) {
     setCE158SerialLink(&m_ce158Port);
-    const std::string& id = v.value;
-    const std::string jp = kJapaneseSuffix;
-    m_memory.setKanaKey(id.size() >= jp.size() && id.compare(id.size() - jp.size(), jp.size(), jp) == 0);
+    m_memory.setKanaKey(d.model.value == sharp::kPC1500JP);
 }
 
 PC1500Machine::PC1500Machine(PC1500Variant model) : PC1500Machine(descriptorOf(model), *descriptorOf(model).defaultVariant) {}
@@ -161,6 +171,7 @@ void PC1500Machine::offer(std::vector<Offered>& out, const std::vector<PlugEntry
     out.push_back(byComponent("LH5801", k.memory));
     out.push_back(byComponent("LH5801", k.inspector));
     out.push_back(byComponent("LH5801", k.moduleImages));
+    if (m_memory.kanaKey()) out.push_back(byComponent("LH5801", k.support));   // the カナ key's latch for typed kana
     out.push_back(byComponent("LH5801", k.trace));
     out.push_back(byComponent("LH5801", k.call));
     out.push_back(byComponent("LH5801", stateCapability()));

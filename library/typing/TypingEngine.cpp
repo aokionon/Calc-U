@@ -401,6 +401,10 @@ void TypingEngine::queueLiveSequence(const std::vector<Press>& presses) {
 void TypingEngine::hostKeyDown(const HostKeyEvent& e) {
     if (e.autoRepeat || !current() || !map_) return;   // the host's repeat is ignored
     const std::optional<Mapped> m = map_->map(e);
+    if ((!m || m->presses.empty()) && liveChar(e.produced)) {   // a character that only the profile types
+        run(now());
+        return;
+    }
     if (!m || m->presses.empty()) return;   // no key: nothing typed, nothing waits
     if (m->held && m->presses.size() == 1) {
         liveDown(m->presses.front().key, hostHolder(e.physical));
@@ -416,6 +420,21 @@ void TypingEngine::hostKeyUp(const std::string& physical) {
     liveUp(hostHolder(physical));
 }
 
+// A live character the keyboard map has no key for, but the profile types
+// by its latches (charKeys: the Japanese PC-1500's katakana, typed with the
+// カナ key switched as needed): queued as a typed character is, decided when
+// it reaches the front. False when the profile does not type it either.
+bool TypingEngine::liveChar(char32_t c) {
+    if (c < 0x80 || !profile_ || !profile_->charKeys || !profile_->charKeys(c, nullptr)) return false;
+    dropWaiting(kStoppedByKey, true);
+    Item it;
+    it.isChar = true;
+    it.ch = c;
+    it.origin = Origin::Live;
+    queue_.push_back(std::move(it));
+    return true;
+}
+
 void TypingEngine::hostText(std::u32string_view text) {
     if (!current() || !map_ || text.empty()) return;
     dropWaiting(kStoppedByKey, true);
@@ -423,6 +442,7 @@ void TypingEngine::hostText(std::u32string_view text) {
         HostKeyEvent e;
         e.produced = c;
         const std::optional<Mapped> m = map_->map(e);
+        if ((!m || m->presses.empty()) && liveChar(c)) continue;
         if (!m || m->presses.empty()) continue;
         if (m->held && m->presses.size() == 1) {
             Item it;

@@ -40,9 +40,6 @@ public:
     static constexpr uint32_t kCpuHz = kPC1500CpuHz;
 
     PC1500Machine(const calcu::machine::MachineDescriptor&, const calcu::machine::VariantId&);
-    /// A variant whose id ends in this ("A04-JP") is the Japanese model:
-    /// the カナ key in the SML key's place (PC1500Memory::setKanaKey()).
-    static constexpr const char* kJapaneseSuffix = "-JP";
     // The model's descriptor of sharpCatalogue(), its default ROM variant.
     explicit PC1500Machine(PC1500Variant model = PC1500Variant::PC1500A);
     ~PC1500Machine() override;

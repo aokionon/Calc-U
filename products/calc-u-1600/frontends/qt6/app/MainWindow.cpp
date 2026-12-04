@@ -178,9 +178,10 @@ void MainWindow::onTopic(const QString& topic) {
 // The model's art, its key table and its LCD's layout. The PC-1500 and the
 // PC-1500A share the key table and the LCD; their art differs in the name.
 void MainWindow::showModel(const calcu::machine::ModelId& model) {
-    const QString art = model.value == "PC-1600"    ? QStringLiteral(":/faceplates/pc1600.png")
-                        : model.value == "PC-1500" ? QStringLiteral(":/faceplates/pc1500.png")
-                                                   : QStringLiteral(":/faceplates/pc1500A.png");
+    const QString art = model.value == "PC-1600"       ? QStringLiteral(":/faceplates/pc1600.png")
+                        : model.value == "PC-1500"     ? QStringLiteral(":/faceplates/pc1500.png")
+                        : model.value == "PC-1500(JP)" ? QStringLiteral(":/faceplates/pc1500jp.png")   // カナ key, kana beside the keys
+                                                       : QStringLiteral(":/faceplates/pc1500A.png");
     m_faceplate->setFaceplate(KeyLayout::layoutFor(model), art);
     m_lcd->setPanel(cu1600::lcd::layoutFor(model));
 }

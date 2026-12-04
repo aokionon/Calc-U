@@ -40,7 +40,7 @@ public:
     void addKeywords(calcu::presets::Vocabulary& v) override { addSharpKeywords(v); }
 
 private:
-    SharpModelRules m_pc1500{"PC-1500"}, m_pc1500a{"PC-1500A"}, m_pc1600{"PC-1600"};
+    SharpModelRules m_pc1500{"PC-1500"}, m_pc1500a{"PC-1500A"}, m_pc1500jp{"PC-1500(JP)"}, m_pc1600{"PC-1600"};
 };
 
 // The PNG of Copy Screen's picture of the display: the dot matrix,

@@ -35,13 +35,13 @@ TEST(settings_declaration_keys_and_defaults) {
     CHECK_EQ(d.productName, std::string("Calc-U-1600"));
     CHECK(cs::checkDeclaration(d).empty());
     for (const std::string& p : cs::checkDeclaration(d)) std::fprintf(stderr, "  %s\n", p.c_str());
-    CHECK((d.models == std::vector<std::string>{"PC-1500", "PC-1500A", "PC-1600"}));
+    CHECK((d.models == std::vector<std::string>{"PC-1500", "PC-1500A", "PC-1500(JP)", "PC-1600"}));
 
     // Every key, in order, with its default; nothing else (no hardware).
     const std::vector<std::pair<std::string, std::string>> expected = {
         {"startup.model", "last"},          {"startup.last-model", ""},
         {"preset.PC-1500", ""},             {"preset.PC-1500A", ""},
-        {"preset.PC-1600", ""},             {"storage.save-folder", ""},
+        {"preset.PC-1500(JP)", ""},         {"preset.PC-1600", ""},             {"storage.save-folder", ""},
         {"storage.cassette-folder", ""},        {"trace.folder", ""},
         {"trace.max-file-size-mb", "50"},   {"app-log.level", "default"},
         {"debug.dap-enabled", "false"},
@@ -162,13 +162,14 @@ TEST(first_start_defaults_and_writes_file) {
     const std::string text = readText(path);
     // The defaults but each model's startup preset (its first value).
     std::string want = cs::SettingsFile::defaultText(cu1600::settingsDecl());
-    for (const char* m : {"PC-1500", "PC-1500A", "PC-1600"}) {
+    for (const char* m : {"PC-1500", "PC-1500A", "PC-1500(JP)", "PC-1600"}) {
         const std::string empty = std::string(m) + " =\n";
         const auto at = want.find(empty);
         CHECK(at != std::string::npos);
         if (at == std::string::npos) continue;
         std::string file = std::string(m) == "PC-1500" ? "default-pc1500.pc1500"
-                         : std::string(m) == "PC-1500A" ? "default-pc1500a.pc1500a" : "default-pc1600.pc1600";
+                         : std::string(m) == "PC-1500A" ? "default-pc1500a.pc1500a"
+                         : std::string(m) == "PC-1500(JP)" ? "default-pc1500jp.pc1500" : "default-pc1600.pc1600";
         want.replace(at, empty.size(), std::string(m) + " = examples:startup/" + file + "\n");
     }
     CHECK(text == want);

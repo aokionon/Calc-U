@@ -6,6 +6,7 @@
 #include "KeyPaste.hpp"
 #include "Machine/SharpCatalogue.hpp"
 #include "Machine/SharpKeyIds.hpp"
+#include "PC1500/PC1500KanaInput.hpp"
 #include "PC1500/PC1500TypedInput.hpp"
 #include "PC1600/PC1600TypedInput.hpp"
 #include "SharpShiftedSymbols.hpp"
@@ -62,6 +63,30 @@ std::optional<std::vector<Press>> pc1500Char(char32_t c, const TypingSupport*) {
     return pressesOf(base, shift);
 }
 
+// The Japanese PC-1500: katakana (hiragana and full-width kana made
+// half-width, PC1500KanaInput.hpp) by the カナ key's mode, by the latches
+// of the moment: カナ (the sml key) first when KANA is off, and before any
+// other character when it is on. Without the kana option loaded the カナ key
+// switches nothing, and the keys type their letters.
+std::optional<std::vector<Press>> pc1500JpChar(char32_t c, const TypingSupport* s) {
+    const bool kanaOn = s && s->latched("kana");
+    const std::u32string kana = c >= 0x80 ? pc1500KanaOf(c) : std::u32string{};
+    if (!kana.empty()) {
+        std::vector<Press> out;
+        if (s && !kanaOn) out.push_back(Press{KeyId{"sml"}});
+        for (char32_t k : kana) {
+            const KanaKey* key = pc1500KanaKey(k);
+            if (!key) return std::nullopt;
+            if (key->shift) out.push_back(Press{KeyId{"shift"}});
+            out.push_back(Press{KeyId{key->key}});
+        }
+        return out;
+    }
+    std::optional<std::vector<Press>> out = pc1500Char(c, s);
+    if (out && kanaOn) out->insert(out->begin(), Press{KeyId{"sml"}});
+    return out;
+}
+
 std::optional<std::vector<Press>> pc1600Char(char32_t c, const TypingSupport* s) {
     if (c < 0x20 || c == 0x7F) return std::nullopt;
     std::string base;
@@ -108,7 +133,7 @@ TypingProfile sharpProfile(const char* model) {
         p.name = namesOf(sharp::pc1600KeyIds());
     } else {
         p.queuedWaitsForReadiness = true;   // the ROM's WAIT_4_KB: key readiness is &7B0E bit 0 clear
-        p.charKeys = pc1500Char;
+        p.charKeys = std::string(model) == sharp::kPC1500JP ? pc1500JpChar : pc1500Char;
         p.name = namesOf(sharp::pc1500KeyIds());
     }
     // docs/developer/Idle.md: the ROM latches ON/BREAK and tests it outside its
@@ -140,9 +165,11 @@ std::optional<std::string> characterKey(char c) {
 const TypingProfile* typingProfile(const ModelId& m) {
     static const TypingProfile p1500 = sharpProfile(sharp::kPC1500);
     static const TypingProfile p1500a = sharpProfile(sharp::kPC1500A);
+    static const TypingProfile p1500jp = sharpProfile(sharp::kPC1500JP);
     static const TypingProfile p1600 = sharpProfile(sharp::kPC1600);
     if (m.value == sharp::kPC1500) return &p1500;
     if (m.value == sharp::kPC1500A) return &p1500a;
+    if (m.value == sharp::kPC1500JP) return &p1500jp;
     if (m.value == sharp::kPC1600) return &p1600;
     return nullptr;
 }
@@ -201,7 +228,7 @@ std::optional<Mapped> SharpKeyboardMap::map(const HostKeyEvent& e) const {
 const SharpKeyboardMap* keyboardMapOf(const ModelId& m) {
     static const SharpKeyboardMap pc1500(false), pc1600(true);
     if (m.value == sharp::kPC1600) return &pc1600;
-    if (m.value == sharp::kPC1500 || m.value == sharp::kPC1500A) return &pc1500;
+    if (m.value == sharp::kPC1500 || m.value == sharp::kPC1500A || m.value == sharp::kPC1500JP) return &pc1500;
     return nullptr;
 }
 

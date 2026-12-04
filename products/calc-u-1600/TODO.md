@@ -348,10 +348,9 @@ See docs/developer/App-Layer.md and Web-Client.md.
 - **PC-1500 RAM disk on a CE-1638 / CE-163F card**, software only (a
   driver loaded once over the CE-158).
 
-- **LCD text: the kana set.** No font that the parser reads has katakana
-  yet, so they come out unparsed. On the PC-1500 they come from the second
-  character set at (KATACHAR) when KATAFLAGS enables it (`CHAR_2_ADDR_4`,
-  EE5AH). On the PC-1600 they appear in PC-1500 mode (LH5803 ROM
+- **LCD text: the kana set on the PC-1600.** The PC-1500's second
+  character set (CE-156/CE-157) is read (`PC1500LcdText.hpp`). On the
+  PC-1600 they appear in PC-1500 mode (LH5803 ROM
   `KANA_LCD` C700H for 80H–D8H, `KANA_LCD_D9` C6BDH for D9H–E5H). Copy
   Screen's mapping is ready: `jisX0201Kana()` in
   `core/Display/LcdCharsets.hpp` (A1H–DFH → U+FF61–FF9F). Check first

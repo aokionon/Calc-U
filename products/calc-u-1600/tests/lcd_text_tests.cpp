@@ -352,7 +352,7 @@ TEST(test_pc1500_second_set) {
     CHECK(t.plainText().rfind("1A", 0) == 0);
 }
 
-// The Japanese model (variant A04-JP): PB3 reads low, so the key in the SML
+// The Japanese model (PC-1500(JP)): PB3 reads low, so the key in the SML
 // key's place is the カナ key. With the kana option's flags set (KATAFLAGS
 // 0) it lights KANA, not SMALL; the international model's lights SMALL.
 namespace {
@@ -365,8 +365,8 @@ bool indicatorOn(PC1500Machine& m, const char* name) {
 
 TEST(test_pc1500_kana_key) {
     for (const bool japanese : {false, true}) {
-        const auto& d = *sharp::sharpCatalogue().model(calcu::machine::ModelId{sharp::kPC1500});
-        PC1500Machine m(d, calcu::machine::VariantId{japanese ? "A04-JP" : "A04"});
+        const auto& d = *sharp::sharpCatalogue().model(calcu::machine::ModelId{japanese ? sharp::kPC1500JP : sharp::kPC1500});
+        PC1500Machine m(d, calcu::machine::VariantId{"A04"});
         CHECK(m.memory().kanaKey() == japanese);
         SKIP_UNLESS(bootPC1500(m, "roms/PC-1500_A04.ROM"), "roms/PC-1500_A04.ROM not found");
         sharptest::tap(m, "mode"); // boots in PRO

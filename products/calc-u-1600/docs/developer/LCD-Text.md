@@ -67,12 +67,19 @@ same screen for reading. Each glyph carries its own Unicode text
   both ROMs), and `CGSPEC` as □ √ π (the fourth sign has no counterpart, so
   it is a blank).
 - PC-1500: ASCII, except where `CHARSET` draws another sign: 27H □, 5BH √,
-  5CH ¥, 5DH π, 7FH █.
+  5CH ¥, 5DH π, 7FH █. While the second character set of the Japanese kana
+  option (CE-156 tape, CE-157 module) is on -- KATAFLAGS (785DH) bits 0-6
+  clear -- codes 80H-FFH are read from its font at (KATACHAR, 785EH) x 100H
+  (CHAR_2_ADDR_4, EE5AH): A1H-DFH as half-width katakana (`jisX0201Kana()`),
+  80H-A0H and E0H-E5H as the 39 kanji of the Japanese manual's code table
+  (上 下 左 右 … 氏 印, 明 治 正 昭 和 才). The font is in RAM, so the copy
+  screen builds it each time and the harness's `display-text` again when
+  those bytes change (`sharpLcdFontKey()`).
 
 There are no escapes, and not-text cells are blanks. `plainText()` drops
 trailing empty rows and is empty when no cell is text (`parsedCells == 0`)
 or the display is off. The tables are in `core/Display/LcdCharsets.hpp`,
-including `jisX0201Kana()` for a future kana font.
+including `jisX0201Kana()`; the PC-1500's kanji are in `PC1500LcdText.hpp`.
 
 **Codes that look the same:**
 - On the PC-1500, 60H (backtick) has a blank glyph, so it reads as a space.

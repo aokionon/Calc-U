@@ -79,7 +79,7 @@ public:
     void    writeME0(uint16_t addr, uint8_t value) override;
     uint8_t readME1(uint16_t addr) override;
 
-    /// The Japanese PC-1500 / PC-1500A: OPB's PB3 (F00FH bit 3) reads low,
+    /// The Japanese PC-1500 (model PC-1500(JP)): OPB's PB3 (F00FH bit 3) reads low,
     /// and the ROM (AUTO_OFF_17, A04 E3F6H) takes the key in the SML key's
     /// place as the カナ key: it switches katakana input on and off while
     /// the kana option (CE-156 / CE-157) has set KATAFLAGS. Configuration,

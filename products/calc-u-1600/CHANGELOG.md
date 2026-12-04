@@ -1,6 +1,8 @@
 # Changelog
 
 ## [0.9.1] - work in progress
+- **Japanese PC-1500:** the model **PC-1500(JP)**: the PC-1500 with the カナ key in the SML key's place (port B bit 3 reads low, as the ROM asks at E3F6H) and its own faceplate with the kana beside the keys. With the CE-156 kana tape loaded, the key switches katakana input on and off (KANA lit) and the keys type the kana beside them. Text typed or pasted on the host -- half-width or full-width katakana, hiragana (an input method's commit) -- is typed with the カナ key switched as needed.
+- **Japanese kana option (PC-1500, PC-1500A):** with the CE-156 kana tape loaded (or a CE-157 module's font), Copy Screen reads its characters: katakana as half-width katakana and the 39 kanji (上 下 … 印, 明 治 正 昭 和 才) as kanji; the harness's `display-text` reads them as `\xHH`.
 - **Keys:** the computer gets one key at a time: a key pressed while another is still down (on the keyboard or the faceplate) goes down once that one is up, on the PC-1500 also once the ROM takes keys again, so fast typing with keys rolled over loses none.
 - **Host keyboard:** a shifted character typed fast (`"`, `;`, `:`, an accented letter on the PC-1600) is no longer lost when the next key comes before its SHIFT and key have gone down.
 - **Presets:** a `type:` text takes the computer's date and time as digits: `{{ year }}`, `{{ month }}`, `{{ day }}`, `{{ hour }}`, `{{ minute }}`, `{{ second }}`, padded with zeros by `:0N` (`{{ minute:02 }}`).

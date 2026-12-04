@@ -120,6 +120,7 @@ void SharpModelRules::checkHeader(const calcu::presets::LoadPlan& plan, calcu::p
 
 calcu::presets::ModelRules& SharpPresetRules::forModel(const calcu::machine::ModelId& m) {
     if (m.value == sharp::kPC1500) return m_pc1500;
+    if (m.value == sharp::kPC1500JP) return m_pc1500jp;
     if (m.value == sharp::kPC1600) return m_pc1600;
     return m_pc1500a;
 }

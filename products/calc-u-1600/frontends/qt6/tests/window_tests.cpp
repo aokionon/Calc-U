@@ -173,7 +173,7 @@ TEST(qt_menus_in_family_order) {
                     {"Model ▸", "ROM Revision ▸", "Peripherals ▸", "-", "Reset", "Cold boot", "Resume", "Trace", "Run Log ▸"}));
     CHECK(checkList("Run Log", labels(f.find<QMenu>(names::item(cu1600::kItemLogLevel))), {"Off", "Info (how presets run)", "Debug"}));
     CHECK(checkList("Help", labels(f.find<QMenu>(names::menu("help"))), {"Calc-U-1600 Help", "Show App Log", "About Calc-U-1600…"}));
-    CHECK(checkList("ROM Revision", labels(f.find<QMenu>(names::item("variants-model"))), {"A01", "A03", "A04", "A04-JP"}));
+    CHECK(checkList("ROM Revision", labels(f.find<QMenu>(names::item("variants-model"))), {"A01", "A03", "A04"}));
     CHECK(checkList("Peripherals", labels(f.find<QMenu>(names::item("peripherals"))), {"CE-150", "-", "CE-158"}));
     // Host Drive… is the PC-1600's (its product entry); Resume while paused.
     CHECK(f.action(calcu::media::kItemHostDrive) && !f.action(calcu::media::kItemHostDrive)->isEnabled());

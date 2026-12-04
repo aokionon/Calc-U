@@ -42,12 +42,6 @@ VariantDescriptor pc1500Variant(const char* id, const char* md5) {
     return {VariantId{id}, {rom(("PC-1500_" + std::string(id) + ".ROM").c_str(), 16384, md5)}};
 }
 
-// The Japanese PC-1500 / PC-1500A: the same A04 ROM, a カナ key where the
-// SML key is (PC1500Machine::kJapaneseSuffix).
-VariantDescriptor pc1500JapaneseVariant() {
-    return {VariantId{"A04-JP"}, {rom("PC-1500_A04.ROM", 16384, "8ebec8b0ef358645df14807c31df7d06")}};
-}
-
 KeyDescriptor key(const std::string& id) {
     if (id == kOnKeyId) return {KeyId{id}, {kBreakSpelling}};
     return {KeyId{id}, {}};
@@ -71,16 +65,16 @@ PinOutDescriptor contactLevel(const char* id, Takes takes) {
     return {PinOutId{id}, PinOutLevel::ContactLevel, takes, AfterChange::PowerCycle};
 }
 
-MachineDescriptor pc1500Descriptor(bool pc1500a) {
+MachineDescriptor pc1500Descriptor(bool pc1500a, bool japanese = false) {
     MachineDescriptor d;
-    d.model = ModelId{pc1500a ? kPC1500A : kPC1500};
+    d.model = ModelId{pc1500a ? kPC1500A : japanese ? kPC1500JP : kPC1500};
     d.family = ModelFamilyId{kSharpFamily};
     if (pc1500a) {
-        d.variants = {pc1500Variant("A04", "8ebec8b0ef358645df14807c31df7d06"), pc1500JapaneseVariant()};
+        d.variants = {pc1500Variant("A04", "8ebec8b0ef358645df14807c31df7d06")};
     } else {
         d.variants = {pc1500Variant("A01", "fbc55a9a8743e619b7709721ff5bcbff"),
                       pc1500Variant("A03", "4bcf78a6d3d32e2a0349eb2d28987b8d"),
-                      pc1500Variant("A04", "8ebec8b0ef358645df14807c31df7d06"), pc1500JapaneseVariant()};
+                      pc1500Variant("A04", "8ebec8b0ef358645df14807c31df7d06")};
     }
     d.defaultVariant = VariantId{"A04"};
     d.tickRate = kPC1500CpuHz;   // one LH5801 cycle
@@ -238,7 +232,8 @@ int addModuleDefinitions(Catalogue& catalogue, const std::string& dir, std::vect
 }
 
 const Catalogue& sharpCatalogue() {
-    static const Catalogue c({pc1500Descriptor(false), pc1500Descriptor(true), pc1600Descriptor()}, peripherals());
+    static const Catalogue c({pc1500Descriptor(false), pc1500Descriptor(true), pc1500Descriptor(false, true), pc1600Descriptor()},
+                             peripherals());
     return c;
 }
 

@@ -166,6 +166,7 @@ private:
     bool blocked(machine::Ticks now, bool forLive) const;
     bool keyBusy(machine::Ticks now) const;   // a key down, waiting, or in the gap
     bool startFront(machine::Ticks now);
+    bool liveChar(char32_t c);   // a live character only the profile types (hostKeyDown, hostText)
     void keyDown(const machine::KeyId&, machine::Ticks now);
     void dropWaiting(const char* reason, bool keepLive);
     void finish(Token, TypeResult);
