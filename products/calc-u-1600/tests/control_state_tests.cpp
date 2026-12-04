@@ -115,7 +115,7 @@ TEST(pc1500_models_variants_and_fields) {
     for (const auto& m : s->models) models.push_back(m.id.value);
     CHECK(models == (std::vector<std::string>{"PC-1500", "PC-1500A", "PC-1600"}));
     CHECK_EQ(s->model.value, std::string("PC-1500"));
-    CHECK(ids(s->variants) == (std::vector<std::string>{"A01", "A03", "A04"}));
+    CHECK(ids(s->variants) == (std::vector<std::string>{"A01", "A03", "A04", "A04-JP"}));
     CHECK(s->variant && s->variant->value == "A04");
     // slotCount: slot-1 only; CE-150 and CE-158 in their own places.
     CHECK(s->place(path("slot-1")) && !s->place(path("slot-2")) && !s->place(path("host-drive")));
@@ -139,7 +139,7 @@ TEST(pc1500_models_variants_and_fields) {
     // The PC-1500A: its one variant.
     CHECK(f.model("PC-1500A"));
     s = stateOf(f);
-    CHECK(ids(s->variants) == (std::vector<std::string>{"A04"}));
+    CHECK(ids(s->variants) == (std::vector<std::string>{"A04", "A04-JP"}));
 }
 
 TEST(pc1600_fields_ce1600p_variants_and_next_variant) {

@@ -27,7 +27,11 @@
 #include "../core/PC1600/PC1600Display.hpp"
 #include "../core/PC1600/PC1600LcdText.hpp"
 #include "TestRoms.hpp"
+#include "../core/PC1500/PC1500Machine.hpp"
+#include "../core/Machine/SharpCatalogue.hpp"
 #include "TestRoms.hpp"
+#include "../core/PC1500/PC1500Machine.hpp"
+#include "../core/Machine/SharpCatalogue.hpp"
 #include "TestHarness.hpp"
 #include "LoaderTestSupport.hpp"
 
@@ -346,6 +350,34 @@ TEST(test_pc1500_second_set) {
     pc1500Run(m, "POKE &785D,&FF");
     t = pc1500Run(m, print);
     CHECK(t.plainText().rfind("1A", 0) == 0);
+}
+
+// The Japanese model (variant A04-JP): PB3 reads low, so the key in the SML
+// key's place is the カナ key. With the kana option's flags set (KATAFLAGS
+// 0) it lights KANA, not SMALL; the international model's lights SMALL.
+namespace {
+bool indicatorOn(PC1500Machine& m, const char* name) {
+    for (const auto& i : m.readDisplay().indicators)
+        if (i.name == name) return i.on;
+    return false;
+}
+} // namespace
+
+TEST(test_pc1500_kana_key) {
+    for (const bool japanese : {false, true}) {
+        const auto& d = *sharp::sharpCatalogue().model(calcu::machine::ModelId{sharp::kPC1500});
+        PC1500Machine m(d, calcu::machine::VariantId{japanese ? "A04-JP" : "A04"});
+        CHECK(m.memory().kanaKey() == japanese);
+        SKIP_UNLESS(bootPC1500(m, "roms/PC-1500_A04.ROM"), "roms/PC-1500_A04.ROM not found");
+        sharptest::tap(m, "mode"); // boots in PRO
+        sharptest::runUntilSettled(m, double(static_cast<uint64_t>(PC1500Machine::kCpuHz * 2)) / m.descriptor().tickRate);
+        pc1500Run(m, "POKE &785D,0");
+        sharptest::tap(m, "cl");
+        sharptest::tap(m, "sml");
+        sharptest::runUntilSettled(m, double(static_cast<uint64_t>(PC1500Machine::kCpuHz * 2)) / m.descriptor().tickRate);
+        CHECK(indicatorOn(m, "KANA") == japanese);
+        CHECK(indicatorOn(m, "SMALL") == !japanese);
+    }
 }
 
 // ── `expect:` preset step ───────────────────────────────────────────────

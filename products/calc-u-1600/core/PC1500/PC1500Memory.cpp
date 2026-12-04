@@ -180,7 +180,10 @@ uint8_t PC1500Memory::readME1(uint16_t addr) {
             case 0xE: return m_opa;
             case 0xD: return m_ddb;
             case 0xF: {
-                uint8_t v = uint8_t(m_opb | 0x08); // PB3 must read high -- confirmed ROM-dispatch gotcha, see header comment
+                // PB3 must read high -- confirmed ROM-dispatch gotcha, see header
+                // comment -- except on the Japanese model: there it reads low, and
+                // the key in the SML key's place is the カナ key (setKanaKey()).
+                uint8_t v = uint8_t(m_kanaKey ? (m_opb & ~0x08) : (m_opb | 0x08));
                 if (m_rtc.tp()) v |= 0x20; else v &= uint8_t(~0x20); // PB5 = RTC TP live level (+ any pending edge) -- see Upd1990ac::tp()
                 if (m_rtc.dataOut()) v |= 0x40; else v &= uint8_t(~0x40); // PB6 = RTC DATA OUT -- the bit WRITE_2_CLOCK ($E52B) clocks out on a TIME read
                 // ON key on PB7, high while pressed: IF1 latches PB7's rising

@@ -78,6 +78,14 @@ public:
     uint8_t readME0(uint16_t addr) override;
     void    writeME0(uint16_t addr, uint8_t value) override;
     uint8_t readME1(uint16_t addr) override;
+
+    /// The Japanese PC-1500 / PC-1500A: OPB's PB3 (F00FH bit 3) reads low,
+    /// and the ROM (AUTO_OFF_17, A04 E3F6H) takes the key in the SML key's
+    /// place as the カナ key: it switches katakana input on and off while
+    /// the kana option (CE-156 / CE-157) has set KATAFLAGS. Configuration,
+    /// not state: a reset or a saved state keeps it.
+    void setKanaKey(bool on) { m_kanaKey = on; }
+    bool kanaKey() const { return m_kanaKey; }
     void    writeME1(uint16_t addr, uint8_t value) override;
     /// ITA — reads the keyboard matrix's row state for whatever column(s)
     /// OPA currently has strobed (see this file's top comment).
@@ -273,6 +281,7 @@ private:
     uint8_t m_opb{0};   // OPB: last-written PB value (bits 3/5/6/7 are overridden on
                         // readback -- see readME1()'s OPB case)
     bool    m_onKeyPressed{false};
+    bool m_kanaKey{false};   // setKanaKey()
     uint8_t m_opc{0};   // OPC: last-written value (PC0-5 forwarded live to m_rtc on
                         // every write, see writeME1()'s OPC case; stored too so a
                         // readback sees what was last written, matching every other

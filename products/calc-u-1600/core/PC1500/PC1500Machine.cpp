@@ -96,6 +96,9 @@ PC1500Machine::PC1500Machine(const MachineDescriptor& d, const VariantId& v)
     : SharpMachine(d, v), m_memory(modelOf(d)), m_cpu(m_memory), m_kinds(std::make_unique<Kinds>(*this)),
       m_debugging(sharp::makeSharpDebugging(*this)) {
     setCE158SerialLink(&m_ce158Port);
+    const std::string& id = v.value;
+    const std::string jp = kJapaneseSuffix;
+    m_memory.setKanaKey(id.size() >= jp.size() && id.compare(id.size() - jp.size(), jp.size(), jp) == 0);
 }
 
 PC1500Machine::PC1500Machine(PC1500Variant model) : PC1500Machine(descriptorOf(model), *descriptorOf(model).defaultVariant) {}
